@@ -134,39 +134,129 @@ const HomeScreen = ({ navigation }) => {
     onPanResponderRelease: handleSOSRelease,
   });
 
+  // const mapStyle = [
+  //   {
+  //     "elementType": "geometry",
+  //     "stylers": [{ "color": "#212121" }]
+  //   },
+  //   {
+  //     "elementType": "labels.icon",
+  //     "stylers": [{ "visibility": "on" }]
+  //   },
+  //   {
+  //     "elementType": "labels.text.fill",
+  //     "stylers": [{ "color": "#757575" }]
+  //   },
+  //   {
+  //     "elementType": "labels.text.stroke",
+  //     "stylers": [{ "color": "#212121" }]
+  //   },
+  //   {
+  //     "featureType": "administrative",
+  //     "elementType": "geometry",
+  //     "stylers": [{ "color": "#757575" }]
+  //   },
+  //   {
+  //     "featureType": "road",
+  //     "elementType": "geometry.fill",
+  //     "stylers": [{ "color": "#2c2c2c" }]
+  //   },
+  //   {
+  //     "featureType": "water",
+  //     "elementType": "geometry",
+  //     "stylers": [{ "color": "#000000" }]
+  //   }
+  // ];
   const mapStyle = [
     {
+      "featureType": "all",
       "elementType": "geometry",
-      "stylers": [{ "color": "#212121" }]
+      "stylers": [
+        { "color": "#212121" }
+      ]
     },
     {
-      "elementType": "labels.icon",
-      "stylers": [{ "visibility": "off" }]
-    },
-    {
+      "featureType": "all",
       "elementType": "labels.text.fill",
-      "stylers": [{ "color": "#757575" }]
+      "stylers": [
+        { "color": "#ffffff" }
+      ]
     },
     {
+      "featureType": "all",
       "elementType": "labels.text.stroke",
-      "stylers": [{ "color": "#212121" }]
-    },
-    {
-      "featureType": "administrative",
-      "elementType": "geometry",
-      "stylers": [{ "color": "#757575" }]
+      "stylers": [
+        { "color": "#000000" },
+        { "lightness": 16 }
+      ]
     },
     {
       "featureType": "road",
-      "elementType": "geometry.fill",
-      "stylers": [{ "color": "#2c2c2c" }]
+      "elementType": "geometry",
+      "stylers": [
+        { "color": "#2c2c2c" }
+      ]
+    },
+    {
+      "featureType": "road.highway",
+      "elementType": "geometry",
+      "stylers": [
+        { "color": "#2c2c2c" }
+      ]
+    },
+    {
+      "featureType": "road.arterial",
+      "elementType": "geometry",
+      "stylers": [
+        { "color": "#2c2c2c" }
+      ]
+    },
+    {
+      "featureType": "road.local",
+      "elementType": "geometry",
+      "stylers": [
+        { "color": "#2c2c2c" }
+      ]
+    },
+    {
+      "featureType": "poi",
+      "elementType": "geometry",
+      "stylers": [
+        { "color": "#2c2c2c" }
+      ]
+    },
+    {
+      "featureType": "poi",
+      "elementType": "labels",
+      "stylers": [
+        { "visibility": "on" },
+        { "color": "#ffffff" }
+      ]
     },
     {
       "featureType": "water",
       "elementType": "geometry",
-      "stylers": [{ "color": "#000000" }]
+      "stylers": [
+        { "color": "#0f1113" }
+      ]
+    },
+    {
+      "featureType": "water",
+      "elementType": "labels",
+      "stylers": [
+        { "visibility": "on" },
+        { "color": "#ffffff" }
+      ]
+    },
+    {
+      "featureType": "administrative",
+      "elementType": "geometry",
+      "stylers": [
+        { "color": "#212121" }
+      ]
     }
   ];
+  
 
   return (
     <View style={styles.container}>
@@ -193,16 +283,16 @@ const HomeScreen = ({ navigation }) => {
       {/* Map Section */}
       <View style={styles.mapContainer}>
         {location ? (
-          <MapView
-            ref={mapRef}
-            style={styles.map}
-            initialRegion={location}
-            customMapStyle={mapStyle}
-            showsUserLocation={true}
-            showsMyLocationButton={false}
-            showsCompass={false}
-            toolbarEnabled={false}
-          >
+            <MapView
+              ref={mapRef}
+              style={styles.map}
+              initialRegion={location}
+              customMapStyle={mapStyle}
+              showsUserLocation={true}
+              showsMyLocationButton={false}
+              showsCompass={false}
+              toolbarEnabled={false}
+            >
             {/* Safety Zone Circle */}
             <Circle
               center={location}

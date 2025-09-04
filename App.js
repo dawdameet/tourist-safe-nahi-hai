@@ -8,6 +8,7 @@ import {
   ScrollView,
   Dimensions,
   Alert,
+  Modal,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,29 +24,29 @@ export default function App() {
     emergencyContact: '',
     hasWallet: false,
   });
-
+  const [showFullScreenMap, setShowFullScreenMap] = useState(false);
 
   const slides = [
     {
       id: 1,
-      title: 'Your Safety Guardian',
-      subtitle: 'Always watching over you',
-      description: 'A quiet companion that provides peace of mind while you explore the world.',
-      icon: 'shield-checkmark',
+      title: 'Stay Safe',
+      subtitle: 'Your Digital Guardian',
+      description: 'Advanced safety monitoring with real-time location tracking and emergency alerts.',
+      icon: 'shield-checkmark-outline',
     },
     {
       id: 2,
-      title: 'Smart Protection',
-      subtitle: 'AI-powered safety alerts',
-      description: 'Advanced detection systems monitor your surroundings and alert you to potential risks.',
-      icon: 'eye',
+      title: 'Instant Help',
+      subtitle: 'One-Tap Emergency',
+      description: 'Quick SOS activation sends your location to emergency contacts and services.',
+      icon: 'flash-outline',
     },
     {
       id: 3,
-      title: 'Emergency Ready',
-      subtitle: 'Help at your fingertips',
-      description: 'One-tap SOS system connects you instantly to emergency services and your contacts.',
-      icon: 'medical',
+      title: 'Always Connected',
+      subtitle: 'Blockchain Identity',
+      description: 'Secure digital identity with offline capabilities for complete peace of mind.',
+      icon: 'link-outline',
     },
   ];
 
@@ -63,6 +64,68 @@ export default function App() {
     }
   };
 
+  const mapRegion = {
+    latitude: 37.78825,
+    longitude: -122.4324,
+    latitudeDelta: 0.0922,
+    longitudeDelta: 0.0421,
+  };
+
+  const renderMapView = (isFullScreen = false) => (
+    <MapView
+      style={isFullScreen ? styles.fullScreenMap : styles.map}
+      initialRegion={mapRegion}
+      mapType="standard"
+      showsUserLocation={false}
+      showsMyLocationButton={false}
+      showsCompass={isFullScreen}
+      showsScale={isFullScreen}
+      showsBuildings={true}
+      showsTraffic={false}
+      showsIndoors={false}
+      showsPointsOfInterest={true}
+      toolbarEnabled={false}
+    >
+      {/* User location marker */}
+      <Marker
+        coordinate={{
+          latitude: 37.78825,
+          longitude: -122.4324,
+        }}
+        title="Your Location"
+        description="You are here"
+      >
+        <View style={styles.userMarker}>
+          <View style={styles.userMarkerInner} />
+        </View>
+      </Marker>
+      
+      {/* Safety radius circle */}
+      <Circle
+        center={{
+          latitude: 37.78825,
+          longitude: -122.4324,
+        }}
+        radius={500}
+        strokeColor="rgba(255, 255, 255, 0.5)"
+        fillColor="rgba(255, 255, 255, 0.1)"
+        strokeWidth={2}
+      />
+      
+      {/* Example danger zone */}
+      <Circle
+        center={{
+          latitude: 37.79025,
+          longitude: -122.4304,
+        }}
+        radius={200}
+        strokeColor="rgba(255, 68, 68, 0.8)"
+        fillColor="rgba(255, 68, 68, 0.2)"
+        strokeWidth={2}
+      />
+    </MapView>
+  );
+
   const activateSOS = () => {
     Alert.alert(
       'SOS ACTIVATED',
@@ -76,190 +139,158 @@ export default function App() {
     );
   };
 
-  const renderOnboarding = () => {
-    const slide = slides[currentSlide];
-    return (
-      <View style={styles.container}>
-        <TouchableOpacity style={styles.skipButton} onPress={() => setCurrentScreen('home')}>
-          <Text style={styles.skipText}>Skip</Text>
+  const renderOnboarding = () => (
+    <View style={styles.container}>
+      <TouchableOpacity
+        style={styles.skipButton}
+        onPress={() => setCurrentScreen('home')}
+      >
+        <Text style={styles.skipText}>Skip</Text>
+      </TouchableOpacity>
+
+      <View style={styles.slide}>
+        <View style={styles.iconContainer}>
+          <View style={styles.iconCircle}>
+            <Ionicons name={slides[currentSlide].icon} size={48} color="#ffffff" />
+          </View>
+        </View>
+
+        <View style={styles.textContainer}>
+          <Text style={styles.title}>{slides[currentSlide].title}</Text>
+          <Text style={styles.subtitle}>{slides[currentSlide].subtitle}</Text>
+          <Text style={styles.description}>{slides[currentSlide].description}</Text>
+        </View>
+      </View>
+
+      <View style={styles.pagination}>
+        {slides.map((_, index) => (
+          <View
+            key={index}
+            style={[
+              styles.dot,
+              index === currentSlide ? styles.activeDot : styles.inactiveDot,
+            ]}
+          />
+        ))}
+      </View>
+
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={[styles.backButton, { opacity: currentSlide === 0 ? 0.5 : 1 }]}
+          onPress={prevSlide}
+          disabled={currentSlide === 0}
+        >
+          <Ionicons name="chevron-back" size={16} color="#ffffff" />
+          <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
 
-        <View style={styles.slide}>
-          <View style={styles.iconContainer}>
-            <View style={styles.iconCircle}>
-              <Ionicons name={slide.icon} size={80} color="#ffffff" />
-            </View>
-          </View>
-          
-          <View style={styles.textContainer}>
-            <Text style={styles.title}>{slide.title}</Text>
-            <Text style={styles.subtitle}>
-              {slide.subtitle}
-            </Text>
-            <Text style={styles.description}>{slide.description}</Text>
+        <TouchableOpacity style={styles.nextButton} onPress={nextSlide}>
+          <Text style={styles.nextText}>
+            {currentSlide === slides.length - 1 ? 'Get Started' : 'Next'}
+          </Text>
+          <Ionicons name="chevron-forward" size={16} color="#000000" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  const renderHome = () => (
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.statusBadge}>
+          <View style={[styles.statusDot, { backgroundColor: '#ffffff' }]} />
+          <Text style={styles.statusBadgeText}>Protected</Text>
+        </View>
+        <TouchableOpacity style={styles.profileButton}>
+          <Ionicons name="person-outline" size={16} color="#ffffff" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Map Card */}
+      <View style={styles.mapCard}>
+        <View style={styles.mapHeader}>
+          <Text style={styles.mapTitle}>Safety Monitor</Text>
+          <View style={styles.statusIndicator}>
+            <View style={styles.statusDot} />
+            <Text style={styles.statusLabel}>Active</Text>
           </View>
         </View>
-
-        <View style={styles.pagination}>
-          {slides.map((_, index) => (
-            <View
-              key={index}
-              style={[
-                styles.dot,
-                currentSlide === index ? styles.activeDot : styles.inactiveDot,
-              ]}
-            />
-          ))}
-        </View>
-
-        <View style={styles.buttonContainer}>
-          {currentSlide > 0 && (
-            <TouchableOpacity style={styles.backButton} onPress={prevSlide}>
-              <Ionicons name="chevron-back" size={20} color="#ffffff" />
-              <Text style={styles.backText}>Back</Text>
-            </TouchableOpacity>
-          )}
-          
-          <TouchableOpacity style={styles.nextButton} onPress={nextSlide}>
-            <Text style={styles.nextText}>
-              {currentSlide === slides.length - 1 ? 'Get Started' : 'Next'}
-            </Text>
-            <Ionicons name="chevron-forward" size={20} color="#000000" />
+        <View style={styles.mapContainer}>
+          {renderMapView(false)}
+          <TouchableOpacity 
+            style={styles.fullScreenButton}
+            onPress={() => setShowFullScreenMap(true)}
+          >
+            <Ionicons name="expand-outline" size={16} color="#ffffff" />
           </TouchableOpacity>
         </View>
       </View>
-    );
-  };
 
-  const renderHome = () => {
-    return (
-      <View style={styles.container}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.statusBadge}>
-            <Ionicons name="shield-checkmark" size={16} color="#ffffff" />
-            <Text style={styles.statusBadgeText}>Protected</Text>
-          </View>
-          <TouchableOpacity style={styles.profileButton}>
-            <Ionicons name="person" size={20} color="#ffffff" />
-          </TouchableOpacity>
+      {/* Safety Status */}
+      <View style={styles.safetyCard}>
+        <View style={styles.safetyHeader}>
+          <Text style={styles.safetyTitle}>Safety Status</Text>
         </View>
-
-        {/* Map Card */}
-        <View style={styles.mapCard}>
-          <View style={styles.mapHeader}>
-            <Text style={styles.mapTitle}>Safety Monitor</Text>
-            <View style={styles.statusIndicator}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusLabel}>Active</Text>
-            </View>
+        <View style={styles.safetyContent}>
+          <View style={styles.safetyIcon}>
+            <Ionicons name="checkmark-circle-outline" size={24} color="#ffffff" />
           </View>
-          <View style={styles.mapContainer}>
-            <MapView
-              style={styles.map}
-              initialRegion={{
-                latitude: 37.78825,
-                longitude: -122.4324,
-                latitudeDelta: 0.0922,
-                longitudeDelta: 0.0421,
-              }}
-              mapType="standard"
-              showsUserLocation={false}
-              showsMyLocationButton={false}
-              showsCompass={true}
-              showsScale={true}
-              showsBuildings={true}
-              showsTraffic={true}
-              showsIndoors={true}
-              showsPointsOfInterest={true}
-              toolbarEnabled={false}
-            >
-              {/* User location marker */}
-              <Marker
-                coordinate={{
-                  latitude: 37.78825,
-                  longitude: -122.4324,
-                }}
-                title="Your Location"
-                description="You are here"
-              >
-                <View style={styles.userMarker}>
-                  <View style={styles.userMarkerInner} />
-                </View>
-              </Marker>
-              
-              {/* Safety radius circle */}
-              <Circle
-                center={{
-                  latitude: 37.78825,
-                  longitude: -122.4324,
-                }}
-                radius={500}
-                strokeColor="rgba(255, 255, 255, 0.5)"
-                fillColor="rgba(255, 255, 255, 0.1)"
-                strokeWidth={1}
-              />
-              
-              {/* Example danger zone */}
-              <Circle
-                center={{
-                  latitude: 37.79025,
-                  longitude: -122.4304,
-                }}
-                radius={200}
-                strokeColor="rgba(255, 68, 68, 0.8)"
-                fillColor="rgba(255, 68, 68, 0.2)"
-                strokeWidth={1}
-              />
-            </MapView>
-          </View>
-        </View>
-
-        {/* Safety Status Card */}
-        <View style={styles.safetyCard}>
-          <View style={styles.safetyHeader}>
-            <Text style={styles.safetyTitle}>Safety Status</Text>
-          </View>
-          <View style={styles.safetyContent}>
-            <View style={styles.safetyIcon}>
-              <Ionicons name="shield-checkmark-outline" size={32} color="#ffffff" />
-            </View>
+          <View>
             <Text style={styles.safetyStatus}>All Clear</Text>
             <Text style={styles.safetySubtext}>No threats detected in your area</Text>
           </View>
         </View>
-
-        {/* SOS Button */}
-        <TouchableOpacity style={styles.sosButton} onPress={activateSOS}>
-          <View style={styles.sosContent}>
-            <Ionicons name="medical-outline" size={24} color="#ffffff" />
-            <Text style={styles.sosText}>Emergency SOS</Text>
-          </View>
-        </TouchableOpacity>
-
-        {/* Quick Actions */}
-        <View style={styles.quickActions}>
-          <TouchableOpacity style={styles.quickActionButton}>
-            <Ionicons name="call-outline" size={20} color="#ffffff" />
-            <Text style={styles.quickActionText}>Call</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.quickActionButton}>
-            <Ionicons name="location-outline" size={20} color="#ffffff" />
-            <Text style={styles.quickActionText}>Share</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.quickActionButton}>
-            <Ionicons name="help-circle-outline" size={20} color="#ffffff" />
-            <Text style={styles.quickActionText}>Help</Text>
-          </TouchableOpacity>
-        </View>
       </View>
-    );
-  };
+
+      {/* SOS Button */}
+      <TouchableOpacity style={styles.sosButton} onPress={activateSOS}>
+        <View style={styles.sosContent}>
+          <Ionicons name="warning-outline" size={20} color="#ffffff" />
+          <Text style={styles.sosText}>Emergency SOS</Text>
+        </View>
+      </TouchableOpacity>
+
+      {/* Quick Actions */}
+      <View style={styles.quickActions}>
+        <TouchableOpacity style={styles.quickActionButton}>
+          <Ionicons name="call-outline" size={16} color="#ffffff" />
+          <Text style={styles.quickActionText}>Call</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.quickActionButton}>
+          <Ionicons name="location-outline" size={16} color="#ffffff" />
+          <Text style={styles.quickActionText}>Share</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.quickActionButton}>
+          <Ionicons name="settings-outline" size={16} color="#ffffff" />
+          <Text style={styles.quickActionText}>Settings</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
       {currentScreen === 'onboarding' ? renderOnboarding() : renderHome()}
+      
+      {/* Full-Screen Map Modal */}
+      <Modal
+        visible={showFullScreenMap}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setShowFullScreenMap(false)}
+      >
+        <View style={styles.fullScreenMapContainer}>
+          {renderMapView(true)}
+          <TouchableOpacity 
+            style={styles.fullScreenCloseButton}
+            onPress={() => setShowFullScreenMap(false)}
+          >
+            <Ionicons name="close" size={24} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -468,6 +499,9 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
   },
+  fullScreenMap: {
+    flex: 1,
+  },
   userMarker: {
     width: 20,
     height: 20,
@@ -484,13 +518,38 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#ffffff',
   },
+  fullScreenButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(17, 17, 17, 0.8)',
+    padding: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#333333',
+  },
+  fullScreenMapContainer: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  fullScreenCloseButton: {
+    position: 'absolute',
+    top: 60,
+    right: 20,
+    backgroundColor: 'rgba(17, 17, 17, 0.9)',
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#333333',
+    zIndex: 1000,
+  },
   safetyCard: {
     backgroundColor: '#111111',
     borderWidth: 1,
     borderColor: '#333333',
     borderRadius: 12,
     padding: 16,
-    marginBottom: 24,
+    marginBottom: 16,
   },
   safetyHeader: {
     marginBottom: 16,
@@ -501,71 +560,62 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   safetyContent: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
   },
   safetyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: '#333333',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
+    marginRight: 12,
   },
   safetyStatus: {
     color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 4,
+    fontSize: 14,
+    fontWeight: '500',
   },
   safetySubtext: {
-    color: '#666666',
-    fontSize: 14,
-    textAlign: 'center',
+    color: '#888888',
+    fontSize: 12,
+    fontWeight: '400',
   },
   sosButton: {
-    backgroundColor: '#ffffff',
+    backgroundColor: '#ff4444',
+    padding: 16,
     borderRadius: 12,
-    marginBottom: 24,
-    borderWidth: 2,
-    borderColor: '#333333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
   },
   sosContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
   },
   sosText: {
-    color: '#000000',
-    fontSize: 16,
-    fontWeight: '600',
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '500',
     marginLeft: 8,
   },
   quickActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     paddingBottom: 40,
   },
   quickActionButton: {
-    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    marginHorizontal: 4,
     backgroundColor: '#111111',
+    padding: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: '#333333',
-    borderRadius: 8,
+    flex: 1,
+    marginHorizontal: 4,
+    justifyContent: 'center',
   },
   quickActionText: {
     color: '#ffffff',
     fontSize: 12,
     fontWeight: '500',
-    marginTop: 4,
+    marginLeft: 6,
   },
 });
