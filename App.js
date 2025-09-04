@@ -26,6 +26,40 @@ export default function App() {
   });
   const [showFullScreenMap, setShowFullScreenMap] = useState(false);
 
+  // Mock threat data
+  const mockThreats = [
+    {
+      id: 1,
+      type: 'crime',
+      severity: 'medium',
+      title: 'Pickpocketing Reports',
+      location: '0.2 km away',
+      time: '2 hours ago',
+      icon: 'warning-outline',
+      color: '#FFA500'
+    },
+    {
+      id: 2,
+      type: 'traffic',
+      severity: 'low',
+      title: 'Heavy Traffic',
+      location: '0.5 km away',
+      time: '15 minutes ago',
+      icon: 'car-outline',
+      color: '#FFD700'
+    },
+    {
+      id: 3,
+      type: 'weather',
+      severity: 'high',
+      title: 'Storm Warning',
+      location: 'Your area',
+      time: 'Just now',
+      icon: 'thunderstorm-outline',
+      color: '#FF4444'
+    }
+  ];
+
   const slides = [
     {
       id: 1,
@@ -202,9 +236,17 @@ export default function App() {
           <View style={[styles.statusDot, { backgroundColor: '#ffffff' }]} />
           <Text style={styles.statusBadgeText}>Protected</Text>
         </View>
-        <TouchableOpacity style={styles.profileButton}>
-          <Ionicons name="person-outline" size={16} color="#ffffff" />
-        </TouchableOpacity>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity 
+            style={styles.headerButton}
+            onPress={() => setCurrentScreen('profile')}
+          >
+            <Ionicons name="person-outline" size={16} color="#ffffff" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerButton}>
+            <Ionicons name="settings-outline" size={16} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Map Card */}
@@ -227,43 +269,134 @@ export default function App() {
         </View>
       </View>
 
-      {/* Safety Status */}
-      <View style={styles.safetyCard}>
-        <View style={styles.safetyHeader}>
-          <Text style={styles.safetyTitle}>Safety Status</Text>
-        </View>
-        <View style={styles.safetyContent}>
-          <View style={styles.safetyIcon}>
-            <Ionicons name="checkmark-circle-outline" size={24} color="#ffffff" />
-          </View>
-          <View>
-            <Text style={styles.safetyStatus}>All Clear</Text>
-            <Text style={styles.safetySubtext}>No threats detected in your area</Text>
+      {/* Threats Section */}
+      <View style={styles.threatsCard}>
+        <View style={styles.threatsHeader}>
+          <Text style={styles.threatsTitle}>Active Threats</Text>
+          <View style={styles.threatCount}>
+            <Text style={styles.threatCountText}>{mockThreats.length}</Text>
           </View>
         </View>
+        {mockThreats.map((threat) => (
+          <View key={threat.id} style={styles.threatItem}>
+            <View style={[styles.threatIcon, { backgroundColor: threat.color + '20' }]}>
+              <Ionicons name={threat.icon} size={16} color={threat.color} />
+            </View>
+            <View style={styles.threatContent}>
+              <Text style={styles.threatTitle}>{threat.title}</Text>
+              <Text style={styles.threatLocation}>{threat.location} • {threat.time}</Text>
+            </View>
+            <View style={[styles.severityDot, { backgroundColor: threat.color }]} />
+          </View>
+        ))}
       </View>
-
-      {/* SOS Button */}
-      <TouchableOpacity style={styles.sosButton} onPress={activateSOS}>
-        <View style={styles.sosContent}>
-          <Ionicons name="warning-outline" size={20} color="#ffffff" />
-          <Text style={styles.sosText}>Emergency SOS</Text>
-        </View>
-      </TouchableOpacity>
 
       {/* Quick Actions */}
       <View style={styles.quickActions}>
         <TouchableOpacity style={styles.quickActionButton}>
           <Ionicons name="call-outline" size={16} color="#ffffff" />
-          <Text style={styles.quickActionText}>Call</Text>
+          <Text style={styles.quickActionText}>Emergency Call</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.quickActionButton}>
-          <Ionicons name="location-outline" size={16} color="#ffffff" />
-          <Text style={styles.quickActionText}>Share</Text>
+          <Ionicons name="people-outline" size={16} color="#ffffff" />
+          <Text style={styles.quickActionText}>Contacts</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.quickActionButton}>
+      </View>
+
+      {/* Floating Share Button */}
+      <TouchableOpacity style={styles.floatingShareButton}>
+        <Ionicons name="share-outline" size={20} color="#ffffff" />
+      </TouchableOpacity>
+    </ScrollView>
+  );
+
+  const renderProfile = () => (
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity 
+          style={styles.backButton}
+          onPress={() => setCurrentScreen('home')}
+        >
+          <Ionicons name="chevron-back" size={20} color="#ffffff" />
+          <Text style={styles.backButtonText}>Back</Text>
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Profile</Text>
+        <TouchableOpacity style={styles.headerButton}>
           <Ionicons name="settings-outline" size={16} color="#ffffff" />
-          <Text style={styles.quickActionText}>Settings</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Profile Info */}
+      <View style={styles.profileCard}>
+        <View style={styles.profileAvatar}>
+          <Ionicons name="person" size={32} color="#ffffff" />
+        </View>
+        <Text style={styles.profileName}>Tourist User</Text>
+        <Text style={styles.profileEmail}>tourist@example.com</Text>
+        <View style={styles.profileBadge}>
+          <Ionicons name="shield-checkmark" size={12} color="#ffffff" />
+          <Text style={styles.profileBadgeText}>Verified Tourist</Text>
+        </View>
+      </View>
+
+      {/* Profile Options */}
+      <View style={styles.profileOptions}>
+        <TouchableOpacity style={styles.profileOption}>
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="person-outline" size={16} color="#ffffff" />
+          </View>
+          <Text style={styles.profileOptionText}>Personal Information</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.profileOption}>
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="call-outline" size={16} color="#ffffff" />
+          </View>
+          <Text style={styles.profileOptionText}>Emergency Contacts</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.profileOption}>
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="wallet-outline" size={16} color="#ffffff" />
+          </View>
+          <Text style={styles.profileOptionText}>Blockchain Identity</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.profileOption}>
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="map-outline" size={16} color="#ffffff" />
+          </View>
+          <Text style={styles.profileOptionText}>Offline Maps</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.profileOption}>
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="notifications-outline" size={16} color="#ffffff" />
+          </View>
+          <Text style={styles.profileOptionText}>Notifications</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.profileOption}>
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="help-circle-outline" size={16} color="#ffffff" />
+          </View>
+          <Text style={styles.profileOptionText}>Help & Support</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Test SOS */}
+      <View style={styles.testSosCard}>
+        <Text style={styles.testSosTitle}>Test Emergency Features</Text>
+        <TouchableOpacity style={styles.testSosButton}>
+          <Ionicons name="flash-outline" size={16} color="#ffffff" />
+          <Text style={styles.testSosButtonText}>Test SOS Alert</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -272,7 +405,18 @@ export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      {currentScreen === 'onboarding' ? renderOnboarding() : renderHome()}
+      {currentScreen === 'onboarding' ? renderOnboarding() : 
+       currentScreen === 'profile' ? renderProfile() : renderHome()}
+      
+      {/* Bottom SOS Button - Only show on home screen */}
+      {currentScreen === 'home' && (
+        <View style={styles.bottomSosContainer}>
+          <TouchableOpacity style={styles.bottomSosButton} onPress={activateSOS}>
+            <Ionicons name="warning" size={24} color="#000000" />
+            <Text style={styles.bottomSosText}>EMERGENCY SOS</Text>
+          </TouchableOpacity>
+        </View>
+      )}
       
       {/* Full-Screen Map Modal */}
       <Modal
@@ -443,7 +587,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginLeft: 6,
   },
-  profileButton: {
+  headerButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  headerButton: {
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -452,6 +600,27 @@ const styles = StyleSheet.create({
     borderColor: '#333333',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  headerTitle: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#333333',
+    borderRadius: 6,
+    backgroundColor: '#111111',
+  },
+  backButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '500',
+    marginLeft: 4,
   },
   mapCard: {
     backgroundColor: '#111111',
@@ -543,7 +712,7 @@ const styles = StyleSheet.create({
     borderColor: '#333333',
     zIndex: 1000,
   },
-  safetyCard: {
+  threatsCard: {
     backgroundColor: '#111111',
     borderWidth: 1,
     borderColor: '#333333',
@@ -551,30 +720,62 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
-  safetyHeader: {
+  threatsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
   },
-  safetyTitle: {
+  threatsTitle: {
     color: '#ffffff',
     fontSize: 16,
     fontWeight: '600',
   },
-  safetyContent: {
-    flexDirection: 'row',
+  threatCount: {
+    backgroundColor: '#FF4444',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    minWidth: 24,
     alignItems: 'center',
   },
-  safetyIcon: {
+  threatCountText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  threatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#222222',
+  },
+  threatIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 12,
   },
-  safetyStatus: {
+  threatContent: {
+    flex: 1,
+  },
+  threatTitle: {
     color: '#ffffff',
     fontSize: 14,
     fontWeight: '500',
+    marginBottom: 2,
   },
-  safetySubtext: {
-    color: '#888888',
+  threatLocation: {
+    color: '#666666',
     fontSize: 12,
-    fontWeight: '400',
+  },
+  severityDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   sosButton: {
     backgroundColor: '#ff4444',
@@ -616,6 +817,160 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 12,
     fontWeight: '500',
-    marginLeft: 6,
+    marginTop: 4,
+  },
+  floatingShareButton: {
+    position: 'absolute',
+    bottom: 100,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#111111',
+    borderWidth: 2,
+    borderColor: '#333333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  bottomSosContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#000000',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    paddingBottom: 32,
+    borderTopWidth: 1,
+    borderTopColor: '#333333',
+  },
+  bottomSosButton: {
+    backgroundColor: '#ffffff',
+    paddingVertical: 16,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#FF4444',
+  },
+  bottomSosText: {
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: '700',
+    marginLeft: 8,
+  },
+  profileCard: {
+    backgroundColor: '#111111',
+    borderWidth: 1,
+    borderColor: '#333333',
+    borderRadius: 12,
+    padding: 24,
+    marginBottom: 24,
+    alignItems: 'center',
+  },
+  profileAvatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#222222',
+    borderWidth: 2,
+    borderColor: '#333333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  profileName: {
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  profileEmail: {
+    color: '#666666',
+    fontSize: 14,
+    marginBottom: 12,
+  },
+  profileBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1a472a',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#22c55e',
+  },
+  profileBadgeText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '500',
+    marginLeft: 4,
+  },
+  profileOptions: {
+    backgroundColor: '#111111',
+    borderWidth: 1,
+    borderColor: '#333333',
+    borderRadius: 12,
+    marginBottom: 24,
+  },
+  profileOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#222222',
+  },
+  profileOptionIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#222222',
+    borderWidth: 1,
+    borderColor: '#333333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  profileOptionText: {
+    flex: 1,
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  testSosCard: {
+    backgroundColor: '#111111',
+    borderWidth: 1,
+    borderColor: '#333333',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+  },
+  testSosTitle: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  testSosButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#222222',
+    borderWidth: 1,
+    borderColor: '#333333',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+  },
+  testSosButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '500',
+    marginLeft: 8,
   },
 });
