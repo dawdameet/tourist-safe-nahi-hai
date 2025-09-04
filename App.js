@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import MapView, { Marker, Circle } from 'react-native-maps';
 
 const { width, height } = Dimensions.get('window');
 
@@ -153,9 +154,64 @@ export default function App() {
               <Text style={styles.statusLabel}>Active</Text>
             </View>
           </View>
-          <View style={styles.mapContent}>
-            <Ionicons name="location-outline" size={48} color="#666666" />
-            <Text style={styles.mapDescription}>Location tracking active</Text>
+          <View style={styles.mapContainer}>
+            <MapView
+              style={styles.map}
+              initialRegion={{
+                latitude: 37.78825,
+                longitude: -122.4324,
+                latitudeDelta: 0.0922,
+                longitudeDelta: 0.0421,
+              }}
+              mapType="standard"
+              showsUserLocation={false}
+              showsMyLocationButton={false}
+              showsCompass={true}
+              showsScale={true}
+              showsBuildings={true}
+              showsTraffic={true}
+              showsIndoors={true}
+              showsPointsOfInterest={true}
+              toolbarEnabled={false}
+            >
+              {/* User location marker */}
+              <Marker
+                coordinate={{
+                  latitude: 37.78825,
+                  longitude: -122.4324,
+                }}
+                title="Your Location"
+                description="You are here"
+              >
+                <View style={styles.userMarker}>
+                  <View style={styles.userMarkerInner} />
+                </View>
+              </Marker>
+              
+              {/* Safety radius circle */}
+              <Circle
+                center={{
+                  latitude: 37.78825,
+                  longitude: -122.4324,
+                }}
+                radius={500}
+                strokeColor="rgba(255, 255, 255, 0.5)"
+                fillColor="rgba(255, 255, 255, 0.1)"
+                strokeWidth={1}
+              />
+              
+              {/* Example danger zone */}
+              <Circle
+                center={{
+                  latitude: 37.79025,
+                  longitude: -122.4304,
+                }}
+                radius={200}
+                strokeColor="rgba(255, 68, 68, 0.8)"
+                fillColor="rgba(255, 68, 68, 0.2)"
+                strokeWidth={1}
+              />
+            </MapView>
           </View>
         </View>
 
@@ -401,14 +457,32 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
   },
-  mapContent: {
-    alignItems: 'center',
-    paddingVertical: 24,
+  mapContainer: {
+    height: 200,
+    borderRadius: 8,
+    overflow: 'hidden',
+    backgroundColor: '#000000',
+    borderWidth: 1,
+    borderColor: '#333333',
   },
-  mapDescription: {
-    color: '#666666',
-    fontSize: 14,
-    marginTop: 8,
+  map: {
+    flex: 1,
+  },
+  userMarker: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+  },
+  userMarkerInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#ffffff',
   },
   safetyCard: {
     backgroundColor: '#111111',
