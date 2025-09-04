@@ -291,22 +291,7 @@ export default function App() {
         ))}
       </View>
 
-      {/* Quick Actions */}
-      <View style={styles.quickActions}>
-        <TouchableOpacity style={styles.quickActionButton}>
-          <Ionicons name="call-outline" size={16} color="#ffffff" />
-          <Text style={styles.quickActionText}>Emergency Call</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.quickActionButton}>
-          <Ionicons name="people-outline" size={16} color="#ffffff" />
-          <Text style={styles.quickActionText}>Contacts</Text>
-        </TouchableOpacity>
-      </View>
 
-      {/* Floating Share Button */}
-      <TouchableOpacity style={styles.floatingShareButton}>
-        <Ionicons name="share-outline" size={20} color="#ffffff" />
-      </TouchableOpacity>
     </ScrollView>
   );
 
@@ -412,7 +397,7 @@ export default function App() {
       {currentScreen === 'home' && (
         <View style={styles.bottomSosContainer}>
           <TouchableOpacity style={styles.bottomSosButton} onPress={activateSOS}>
-            <Ionicons name="warning" size={24} color="#000000" />
+            <Ionicons name="warning" size={24} color="#ffffff" />
             <Text style={styles.bottomSosText}>EMERGENCY SOS</Text>
           </TouchableOpacity>
         </View>
@@ -850,17 +835,17 @@ const styles = StyleSheet.create({
     borderTopColor: '#333333',
   },
   bottomSosButton: {
-    backgroundColor: '#ffffff',
+    backgroundColor: '#FF4444',
     paddingVertical: 16,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#FF4444',
+    borderColor: '#FF6666',
   },
   bottomSosText: {
-    color: '#000000',
+    color: '#ffffff',
     fontSize: 16,
     fontWeight: '700',
     marginLeft: 8,
