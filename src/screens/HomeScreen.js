@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, Circle } from 'react-native-maps';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
+import { GridBackground } from '../components/UIComponents';
 
 const { width, height } = Dimensions.get('window');
 
@@ -259,7 +260,7 @@ const HomeScreen = ({ navigation }) => {
   
 
   return (
-    <View style={styles.container}>
+    <GridBackground style={styles.container}>
       {/* Status Bar */}
       <View style={[styles.statusBar, { backgroundColor: getStatusColor() }]}>
         <View style={styles.statusContent}>
@@ -393,7 +394,7 @@ const HomeScreen = ({ navigation }) => {
       <View style={styles.hintContainer}>
         <Text style={styles.hintText}>Hold SOS for 3 seconds to activate</Text>
       </View>
-    </View>
+    </GridBackground>
   );
 };
 

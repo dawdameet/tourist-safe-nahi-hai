@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
+import { GridBackground } from '../components/UIComponents';
 
 const { width, height } = Dimensions.get('window');
 
@@ -133,7 +134,7 @@ const SOSScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <GridBackground style={styles.container}>
       <LinearGradient
         colors={['#FF4444', '#CC0000', '#990000']}
         style={styles.gradient}
@@ -244,7 +245,7 @@ const SOSScreen = ({ navigation }) => {
           </View>
         )}
       </LinearGradient>
-    </View>
+    </GridBackground>
   );
 };
 

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { GridBackground } from '../components/UIComponents';
 
 const { width, height } = Dimensions.get('window');
 
@@ -73,7 +74,7 @@ const OnboardingScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <GridBackground style={styles.container}>
       <LinearGradient
         colors={['#1a1a1a', '#2a2a2a']}
         style={styles.gradient}
@@ -144,7 +145,7 @@ const OnboardingScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       </LinearGradient>
-    </View>
+    </GridBackground>
   );
 };
 

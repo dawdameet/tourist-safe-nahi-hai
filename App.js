@@ -13,6 +13,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, Circle } from 'react-native-maps';
+import { GridBackground } from './src/components/UIComponents';
 
 const { width, height } = Dimensions.get('window');
 
@@ -88,7 +89,7 @@ export default function App() {
     if (currentSlide < slides.length - 1) {
       setCurrentSlide(currentSlide + 1);
     } else {
-      setCurrentScreen('home');
+      setCurrentScreen('auth');
     }
   };
 
@@ -177,7 +178,7 @@ export default function App() {
     <View style={styles.container}>
       <TouchableOpacity
         style={styles.skipButton}
-        onPress={() => setCurrentScreen('home')}
+        onPress={() => setCurrentScreen('auth')}
       >
         <Text style={styles.skipText}>Skip</Text>
       </TouchableOpacity>
@@ -295,6 +296,97 @@ export default function App() {
     </ScrollView>
   );
 
+  const renderAuth = () => (
+    <GridBackground style={styles.container}>
+      {/* Header */}
+      <View style={styles.authHeader}>
+        <TouchableOpacity 
+          style={styles.authBackButton}
+          onPress={() => setCurrentScreen('onboarding')}
+        >
+          <Ionicons name="chevron-back" size={20} color="#a1a1aa" />
+        </TouchableOpacity>
+        <View style={styles.authHeaderContent}>
+          <Text style={styles.authHeaderTitle}>Welcome back</Text>
+          <Text style={styles.authHeaderSubtitle}>Sign in to your account</Text>
+        </View>
+      </View>
+
+      {/* Auth Content */}
+      <ScrollView contentContainerStyle={styles.authScrollContent}>
+        <View style={styles.authContainer}>
+          {/* Logo/Icon */}
+          <View style={styles.authLogoContainer}>
+            <View style={styles.authLogo}>
+              <Ionicons name="shield-checkmark-outline" size={32} color="#ffffff" />
+            </View>
+            <Text style={styles.authBrandText}>Tourist Safety</Text>
+          </View>
+
+          {/* Auth Card */}
+          <View style={styles.authCard}>
+            {/* Login Button */}
+            <TouchableOpacity 
+              style={styles.authPrimaryButton}
+              onPress={() => setCurrentScreen('home')}
+            >
+              <Ionicons name="log-in-outline" size={18} color="#000000" />
+              <Text style={styles.authPrimaryButtonText}>Sign in</Text>
+            </TouchableOpacity>
+            
+            {/* Register Button */}
+            <TouchableOpacity 
+              style={styles.authSecondaryButton}
+              onPress={() => setCurrentScreen('home')}
+            >
+              <Ionicons name="person-add-outline" size={18} color="#ffffff" />
+              <Text style={styles.authSecondaryButtonText}>Create account</Text>
+            </TouchableOpacity>
+            
+            {/* Divider */}
+            <View style={styles.authDivider}>
+              <View style={styles.authDividerLine} />
+              <Text style={styles.authDividerText}>or</Text>
+              <View style={styles.authDividerLine} />
+            </View>
+            
+            {/* Guest Access */}
+            <TouchableOpacity 
+              style={styles.authGuestButton}
+              onPress={() => setCurrentScreen('home')}
+            >
+              <Ionicons name="eye-outline" size={18} color="#a1a1aa" />
+              <Text style={styles.authGuestButtonText}>Continue as guest</Text>
+            </TouchableOpacity>
+          </View>
+          
+          {/* Features */}
+          <View style={styles.authFeaturesList}>
+            <Text style={styles.authFeaturesTitle}>What you get</Text>
+            <View style={styles.authFeature}>
+              <View style={styles.authFeatureIcon}>
+                <Ionicons name="location-outline" size={16} color="#a1a1aa" />
+              </View>
+              <Text style={styles.authFeatureText}>Real-time location tracking</Text>
+            </View>
+            <View style={styles.authFeature}>
+              <View style={styles.authFeatureIcon}>
+                <Ionicons name="flash-outline" size={16} color="#a1a1aa" />
+              </View>
+              <Text style={styles.authFeatureText}>Instant emergency alerts</Text>
+            </View>
+            <View style={styles.authFeature}>
+              <View style={styles.authFeatureIcon}>
+                <Ionicons name="shield-outline" size={16} color="#a1a1aa" />
+              </View>
+              <Text style={styles.authFeatureText}>Blockchain-secured identity</Text>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+    </GridBackground>
+  );
+
   const renderProfile = () => (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header */}
@@ -391,6 +483,7 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar style="light" />
       {currentScreen === 'onboarding' ? renderOnboarding() : 
+       currentScreen === 'auth' ? renderAuth() :
        currentScreen === 'profile' ? renderProfile() : renderHome()}
       
       {/* Bottom SOS Button - Only show on home screen */}
@@ -957,5 +1050,169 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     marginLeft: 8,
+  },
+  // Auth Screen Styles - shadcn/Vercel inspired
+  authHeader: {
+    paddingHorizontal: 24,
+    paddingTop: 60,
+    paddingBottom: 32,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  authBackButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: '#0a0a0a',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  authHeaderContent: {
+    flex: 1,
+  },
+  authHeaderTitle: {
+    color: '#ffffff',
+    fontSize: 24,
+    fontWeight: '600',
+    lineHeight: 32,
+    marginBottom: 4,
+  },
+  authHeaderSubtitle: {
+    color: '#a1a1aa',
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  authScrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+  },
+  authContainer: {
+    maxWidth: 400,
+    alignSelf: 'center',
+    width: '100%',
+  },
+  authLogoContainer: {
+    alignItems: 'center',
+    marginBottom: 48,
+  },
+  authLogo: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    backgroundColor: '#0a0a0a',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  authBrandText: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  authCard: {
+    backgroundColor: '#0a0a0a',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    borderRadius: 12,
+    padding: 24,
+    marginBottom: 32,
+  },
+  authPrimaryButton: {
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  authPrimaryButtonText: {
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: '500',
+    marginLeft: 8,
+  },
+  authSecondaryButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  authSecondaryButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '500',
+    marginLeft: 8,
+  },
+  authDivider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  authDividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#27272a',
+  },
+  authDividerText: {
+    color: '#71717a',
+    fontSize: 14,
+    paddingHorizontal: 16,
+  },
+  authGuestButton: {
+    backgroundColor: 'transparent',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  authGuestButtonText: {
+    color: '#a1a1aa',
+    fontSize: 14,
+    marginLeft: 8,
+  },
+  authFeaturesList: {
+    backgroundColor: '#0a0a0a',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    borderRadius: 12,
+    padding: 20,
+  },
+  authFeaturesTitle: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 16,
+  },
+  authFeature: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  authFeatureIcon: {
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  authFeatureText: {
+    color: '#a1a1aa',
+    fontSize: 14,
+    lineHeight: 20,
   },
 });

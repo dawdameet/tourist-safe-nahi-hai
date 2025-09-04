@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { GridBackground } from '../components/UIComponents';
 
 const RegistrationScreen = ({ navigation }) => {
   const [formData, setFormData] = useState({
@@ -76,10 +77,11 @@ const RegistrationScreen = ({ navigation }) => {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    <GridBackground>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
       <LinearGradient colors={['#1a1a1a', '#2a2a2a']} style={styles.gradient}>
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
@@ -205,7 +207,8 @@ const RegistrationScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       </LinearGradient>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </GridBackground>
   );
 };
 
