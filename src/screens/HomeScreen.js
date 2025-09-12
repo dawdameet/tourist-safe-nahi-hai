@@ -407,9 +407,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 16,
+    paddingHorizontal: 16,
+    paddingTop: 50,
+    paddingBottom: 12,
   },
   statusContent: {
     flexDirection: 'row',
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   },
   mapContainer: {
     flex: 0.7,
-    margin: 16,
+    margin: 12,
     borderRadius: 20,
     overflow: 'hidden',
   },
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   },
   safetyRingContainer: {
     alignItems: 'center',
-    marginVertical: 20,
+    marginVertical: 12,
   },
   safetyRing: {
     width: 80,
@@ -528,8 +528,8 @@ const styles = StyleSheet.create({
   quickActions: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingHorizontal: 40,
-    paddingVertical: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 16,
   },
   quickActionButton: {
     alignItems: 'center',

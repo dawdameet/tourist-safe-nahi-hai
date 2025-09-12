@@ -9,9 +9,9 @@ import {
   Switch,
   Linking,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { GridBackground } from '../components/UIComponents';
+import { Colors, Typography, Spacing, BorderRadius, Layout, Sizes, Shadows } from '../constants/theme';
 
 const ProfileScreen = ({ navigation }) => {
   const [settings, setSettings] = useState({
@@ -21,253 +21,152 @@ const ProfileScreen = ({ navigation }) => {
     hapticFeedback: true,
   });
 
-  const mockUserData = {
+  const [userInfo] = useState({
     name: 'John Doe',
-    emergencyContact: 'Jane Doe - +1 (555) 123-4567',
     walletAddress: '0x742d35Cc6634C0532925a3b8D0C0C0532925a3b8',
     touristId: 'TSC-A7B9X2M4',
     joinDate: 'December 2024',
-  };
+  });
 
   const toggleSetting = (key) => {
-    setSettings(prev => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
+    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const testSOS = () => {
-    Alert.alert(
-      'Test SOS',
-      'This will send a test emergency alert to your contacts. Continue?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Send Test',
-          onPress: () => {
-            Alert.alert('Test Alert Sent', 'Your emergency contacts have received a test alert.');
-          },
-        },
-      ]
-    );
-  };
-
-  const viewBlockchainId = () => {
-    const polygonscanUrl = `https://polygonscan.com/token/0x742d35Cc6634C0532925a3b8D0C0C0532925a3b8`;
-    Alert.alert(
-      'Blockchain ID',
-      `Tourist ID: ${mockUserData.touristId}\n\nView on Polygonscan?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'View on Polygonscan',
-          onPress: () => Linking.openURL(polygonscanUrl),
-        },
-      ]
-    );
-  };
-
-  const manageOfflineMaps = () => {
-    Alert.alert(
-      'Offline Maps',
-      'Download maps for offline use when you have no internet connection.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Download Current Area', onPress: () => {} },
-        { text: 'Manage Downloads', onPress: () => {} },
-      ]
-    );
-  };
-
-  const updateEmergencyContact = () => {
-    Alert.alert(
-      'Update Emergency Contact',
-      'This feature would allow you to update your emergency contact information.',
-      [{ text: 'OK' }]
-    );
+  const openHelpSupport = () => {
+    Linking.openURL('https://google.com');
   };
 
   const menuItems = [
     {
-      id: 'emergency-contact',
-      title: 'Emergency Contact',
-      subtitle: mockUserData.emergencyContact,
-      icon: 'call',
-      color: '#4CAF50',
-      onPress: updateEmergencyContact,
+      id: 'personal-information',
+      title: 'Personal Information',
+      icon: 'person-outline',
+      onPress: () => navigation.navigate('PersonalInformation'),
+    },
+    {
+      id: 'emergency-contacts',
+      title: 'Emergency Contacts',
+      icon: 'call-outline',
+      onPress: () => navigation.navigate('EmergencyContacts'),
     },
     {
       id: 'blockchain-id',
       title: 'Blockchain ID',
-      subtitle: mockUserData.touristId,
-      icon: 'cube',
-      color: '#8B5CF6',
-      onPress: viewBlockchainId,
-    },
-    {
-      id: 'offline-maps',
-      title: 'Offline Maps',
-      subtitle: 'Download areas for offline use',
-      icon: 'map',
-      color: '#2196F3',
-      onPress: manageOfflineMaps,
-    },
-    {
-      id: 'test-sos',
-      title: 'Test SOS',
-      subtitle: 'Send a test emergency alert',
-      icon: 'medical',
-      color: '#FF5722',
-      onPress: testSOS,
+      icon: 'cube-outline',
+      onPress: () => {},
     },
   ];
 
+  const settingsItems = [
+    {
+      id: 'location-sharing',
+      title: 'Location Sharing',
+      subtitle: 'Share location with emergency contacts',
+      value: settings.locationSharing,
+      onToggle: () => toggleSetting('locationSharing'),
+    },
+    {
+      id: 'emergency-alerts',
+      title: 'Emergency Alerts',
+      subtitle: 'Receive safety and emergency notifications',
+      value: settings.emergencyAlerts,
+      onToggle: () => toggleSetting('emergencyAlerts'),
+    },
+    {
+      id: 'offline-mode',
+      title: 'Offline Mode',
+      subtitle: 'Enable basic features without internet',
+      value: settings.offlineMode,
+      onToggle: () => toggleSetting('offlineMode'),
+    },
+    {
+      id: 'haptic-feedback',
+      title: 'Haptic Feedback',
+      subtitle: 'Vibration for alerts and interactions',
+      value: settings.hapticFeedback,
+      onToggle: () => toggleSetting('hapticFeedback'),
+    },
+  ];
+  
+  const supportItems = [
+    { id: 'help', title: 'Help & Support', icon: 'help-circle-outline', onPress: openHelpSupport },
+    { id: 'privacy', title: 'Privacy Policy', icon: 'shield-checkmark-outline', onPress: () => {} },
+    { id: 'terms', title: 'Terms of Service', icon: 'document-text-outline', onPress: () => {} },
+  ];
+
   return (
-    <GridBackground>
-      <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-      <LinearGradient colors={['#1a1a1a', '#2a2a2a']} style={styles.gradient}>
+    <GridBackground style={styles.container}>
+      <ScrollView contentContainerStyle={styles.contentContainer}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Ionicons name="chevron-back" size={24} color="#ffffff" />
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+            <Ionicons name="chevron-back" size={24} color={Colors.text.primary} />
           </TouchableOpacity>
-          <Text style={styles.title}>Profile & Settings</Text>
+          <Text style={styles.title}>Profile</Text>
           <View style={styles.placeholder} />
         </View>
 
         {/* User Info Card */}
         <View style={styles.userCard}>
-          <View style={styles.avatarContainer}>
-            <Ionicons name="person-circle" size={80} color="#4CAF50" />
+          <View style={styles.avatar}>
+            <Ionicons name="person" size={40} color={Colors.text.primary} />
           </View>
-          <Text style={styles.userName}>{mockUserData.name}</Text>
-          <Text style={styles.userSubtitle}>Tourist Safety Member</Text>
-          <Text style={styles.joinDate}>Member since {mockUserData.joinDate}</Text>
-          
+          <Text style={styles.userName}>{userInfo.name}</Text>
+          <Text style={styles.joinDate}>Member since {userInfo.joinDate}</Text>
           <View style={styles.walletInfo}>
-            <Ionicons name="wallet" size={16} color="#8B5CF6" />
+            <Ionicons name="wallet-outline" size={16} color={Colors.text.tertiary} />
             <Text style={styles.walletText}>
-              {mockUserData.walletAddress.substring(0, 6)}...
-              {mockUserData.walletAddress.substring(mockUserData.walletAddress.length - 4)}
+              {userInfo.walletAddress.substring(0, 6)}...{userInfo.walletAddress.substring(userInfo.walletAddress.length - 4)}
             </Text>
           </View>
         </View>
 
         {/* Menu Items */}
-        <View style={styles.menuContainer}>
+        <View style={styles.section}>
           {menuItems.map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={styles.menuItem}
-              onPress={item.onPress}
-            >
-              <View style={[styles.menuIcon, { backgroundColor: item.color }]}>
-                <Ionicons name={item.icon} size={24} color="#ffffff" />
-              </View>
-              <View style={styles.menuContent}>
-                <Text style={styles.menuTitle}>{item.title}</Text>
-                <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#666666" />
+            <TouchableOpacity key={item.id} style={styles.menuItem} onPress={item.onPress}>
+              <Ionicons name={item.icon} size={22} color={Colors.text.secondary} />
+              <Text style={styles.menuTitle}>{item.title}</Text>
+              <Ionicons name="chevron-forward" size={20} color={Colors.text.tertiary} />
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Settings */}
-        <View style={styles.settingsContainer}>
-          <Text style={styles.sectionTitle}>Safety Settings</Text>
-          
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Location Sharing</Text>
-              <Text style={styles.settingSubtitle}>Share location with emergency contacts</Text>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Settings</Text>
+          {settingsItems.map((item) => (
+            <View key={item.id} style={styles.settingItem}>
+              <View style={styles.settingInfo}>
+                <Text style={styles.settingTitle}>{item.title}</Text>
+                <Text style={styles.settingSubtitle}>{item.subtitle}</Text>
+              </View>
+              <Switch
+                value={item.value}
+                onValueChange={item.onToggle}
+                trackColor={{ false: Colors.secondary, true: Colors.status.safe }}
+                thumbColor={Colors.text.primary}
+              />
             </View>
-            <Switch
-              value={settings.locationSharing}
-              onValueChange={() => toggleSetting('locationSharing')}
-              trackColor={{ false: '#333333', true: '#4CAF50' }}
-              thumbColor={settings.locationSharing ? '#ffffff' : '#666666'}
-            />
-          </View>
-
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Emergency Alerts</Text>
-              <Text style={styles.settingSubtitle}>Receive safety and emergency notifications</Text>
-            </View>
-            <Switch
-              value={settings.emergencyAlerts}
-              onValueChange={() => toggleSetting('emergencyAlerts')}
-              trackColor={{ false: '#333333', true: '#4CAF50' }}
-              thumbColor={settings.emergencyAlerts ? '#ffffff' : '#666666'}
-            />
-          </View>
-
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Offline Mode</Text>
-              <Text style={styles.settingSubtitle}>Enable basic safety features without internet</Text>
-            </View>
-            <Switch
-              value={settings.offlineMode}
-              onValueChange={() => toggleSetting('offlineMode')}
-              trackColor={{ false: '#333333', true: '#4CAF50' }}
-              thumbColor={settings.offlineMode ? '#ffffff' : '#666666'}
-            />
-          </View>
-
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Haptic Feedback</Text>
-              <Text style={styles.settingSubtitle}>Vibration for alerts and interactions</Text>
-            </View>
-            <Switch
-              value={settings.hapticFeedback}
-              onValueChange={() => toggleSetting('hapticFeedback')}
-              trackColor={{ false: '#333333', true: '#4CAF50' }}
-              thumbColor={settings.hapticFeedback ? '#ffffff' : '#666666'}
-            />
-          </View>
+          ))}
         </View>
-
-        {/* Support Section */}
-        <View style={styles.supportContainer}>
-          <Text style={styles.sectionTitle}>Support & Info</Text>
-          
-          <TouchableOpacity style={styles.supportItem}>
-            <Ionicons name="help-circle" size={24} color="#2196F3" />
-            <Text style={styles.supportText}>Help & FAQ</Text>
-            <Ionicons name="chevron-forward" size={20} color="#666666" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.supportItem}>
-            <Ionicons name="shield-checkmark" size={24} color="#4CAF50" />
-            <Text style={styles.supportText}>Privacy Policy</Text>
-            <Ionicons name="chevron-forward" size={20} color="#666666" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.supportItem}>
-            <Ionicons name="document-text" size={24} color="#FF9800" />
-            <Text style={styles.supportText}>Terms of Service</Text>
-            <Ionicons name="chevron-forward" size={20} color="#666666" />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.supportItem}>
-            <Ionicons name="mail" size={24} color="#8B5CF6" />
-            <Text style={styles.supportText}>Contact Support</Text>
-            <Ionicons name="chevron-forward" size={20} color="#666666" />
-          </TouchableOpacity>
+        
+        {/* Support */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Support</Text>
+          {supportItems.map((item) => (
+            <TouchableOpacity key={item.id} style={styles.menuItem} onPress={item.onPress}>
+              <Ionicons name={item.icon} size={22} color={Colors.text.secondary} />
+              <Text style={styles.menuTitle}>{item.title}</Text>
+              <Ionicons name="chevron-forward" size={20} color={Colors.text.tertiary} />
+            </TouchableOpacity>
+          ))}
         </View>
 
         {/* App Version */}
         <View style={styles.versionContainer}>
-          <Text style={styles.versionText}>Tourist Safety Companion v1.0.0</Text>
-          <Text style={styles.versionSubtext}>Built with ❤️ for your safety</Text>
+          <Text style={styles.versionText}>v1.0.0</Text>
         </View>
-      </LinearGradient>
       </ScrollView>
     </GridBackground>
   );
@@ -276,184 +175,132 @@ const ProfileScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: Colors.primary,
   },
   contentContainer: {
-    flexGrow: 1,
-  },
-  gradient: {
-    flex: 1,
-    paddingHorizontal: 24,
+    paddingBottom: Spacing.xxxxl,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 60,
-    paddingBottom: 20,
+    paddingBottom: Spacing.xl,
+    paddingHorizontal: Layout.screenPadding,
+    backgroundColor: "#000000",
+    
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#2a2a2a',
+    width: Sizes.touchTarget,
+    height: Sizes.touchTarget,
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#ffffff',
+    ...Typography.heading,
   },
   placeholder: {
-    width: 40,
+    width: Sizes.touchTarget,
   },
   userCard: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: 20,
-    padding: 24,
     alignItems: 'center',
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: '#333333',
+    paddingVertical: Spacing.xxxl,
+    marginHorizontal: Layout.screenPadding,
+    backgroundColor: Colors.primary,
+    borderColor: Colors.secondary,
+    borderWidth: 2,
+    borderRadius: BorderRadius.lg,
+    marginBottom: Layout.sectionGap,
+    ...Shadows.sm,
+    
   },
-  avatarContainer: {
-    marginBottom: 16,
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
   },
   userName: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#ffffff',
-    marginBottom: 4,
-  },
-  userSubtitle: {
-    fontSize: 16,
-    color: '#4CAF50',
-    fontWeight: '500',
-    marginBottom: 8,
+    ...Typography.heading,
+    fontSize: 22,
   },
   joinDate: {
-    fontSize: 14,
-    color: '#888888',
-    marginBottom: 16,
+    ...Typography.caption,
+    color: Colors.text.tertiary,
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.md,
   },
   walletInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#333333',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
+    backgroundColor: Colors.secondary,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.round,
   },
   walletText: {
-    color: '#cccccc',
-    fontSize: 12,
+    ...Typography.label,
     fontFamily: 'monospace',
-    marginLeft: 6,
+    marginLeft: Spacing.sm,
+    color: Colors.text.secondary,
   },
-  menuContainer: {
-    marginBottom: 32,
+  section: {
+    marginBottom: Layout.sectionGap,
+    marginHorizontal: Layout.screenPadding,
+  },
+  sectionTitle: {
+    ...Typography.body,
+    color: Colors.text.tertiary,
+    marginBottom: Spacing.md,
+    paddingHorizontal: Spacing.sm,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2a2a2a',
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#333333',
-  },
-  menuIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  menuContent: {
-    flex: 1,
+    backgroundColor: Colors.primary,
+    borderWidth: 2,
+    borderColor: Colors.secondary,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.md,
+    
   },
   menuTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#ffffff',
-    marginBottom: 4,
-  },
-  menuSubtitle: {
-    fontSize: 14,
-    color: '#888888',
-  },
-  settingsContainer: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#ffffff',
-    marginBottom: 16,
+    ...Typography.body,
+    flex: 1,
+    marginLeft: Spacing.lg,
   },
   settingItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#2a2a2a',
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#333333',
+    padding: Spacing.lg,
+    backgroundColor: Colors.primary,
+    borderWidth: 2,
+    borderColor: Colors.secondary,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.md,
   },
   settingInfo: {
     flex: 1,
-    marginRight: 16,
+    marginRight: Spacing.lg,
   },
   settingTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#ffffff',
-    marginBottom: 4,
+    ...Typography.body,
   },
   settingSubtitle: {
-    fontSize: 14,
-    color: '#888888',
-  },
-  supportContainer: {
-    marginBottom: 32,
-  },
-  supportItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#2a2a2a',
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#333333',
-  },
-  supportText: {
-    flex: 1,
-    fontSize: 16,
-    color: '#ffffff',
-    marginLeft: 16,
+    ...Typography.caption,
+    marginTop: Spacing.xs,
   },
   versionContainer: {
     alignItems: 'center',
-    paddingVertical: 24,
-    borderTopWidth: 1,
-    borderTopColor: '#333333',
-    marginBottom: 40,
+    paddingVertical: Spacing.xl,
   },
   versionText: {
-    fontSize: 14,
-    color: '#888888',
-    marginBottom: 4,
-  },
-  versionSubtext: {
-    fontSize: 12,
-    color: '#666666',
-    fontStyle: 'italic',
+    ...Typography.label,
   },
 });
 

@@ -19,6 +19,9 @@ import { ClerkProvider, useAuth, useUser } from '@clerk/clerk-expo';
 import { tokenCache } from '@clerk/clerk-expo/token-cache';
 import SignInScreen from './src/screens/SignInScreen';
 import SignUpScreen from './src/screens/SignUpScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import PersonalInformationScreen from './src/screens/PersonalInformationScreen';
+import EmergencyContactsScreen from './src/screens/EmergencyContactsScreen';
 import * as Location from 'expo-location';
 import { threatZones, getNearbyThreatZones } from './src/data/threat_zones';
 import 'react-native-url-polyfill/auto';
@@ -758,14 +761,41 @@ function MainApp() {
     </ScrollView>
   );
 
+  // Navigation object for screens
+  const navigation = {
+    navigate: (screenName) => setCurrentScreen(screenName),
+    goBack: () => {
+      if (currentScreen === 'PersonalInformation' || currentScreen === 'EmergencyContacts') {
+        setCurrentScreen('profile');
+      } else if (currentScreen === 'profile') {
+        setCurrentScreen('home');
+      }
+    }
+  };
+
+  const renderCurrentScreen = () => {
+    if (!isSignedIn) {
+      return currentScreen === 'onboarding' ? renderOnboarding() : renderAuth();
+    }
+    
+    switch (currentScreen) {
+      case 'home':
+        return renderHome();
+      case 'profile':
+        return <ProfileScreen navigation={navigation} />;
+      case 'PersonalInformation':
+        return <PersonalInformationScreen navigation={navigation} />;
+      case 'EmergencyContacts':
+        return <EmergencyContactsScreen navigation={navigation} />;
+      default:
+        return renderHome();
+    }
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      {!isSignedIn ? (
-        currentScreen === 'onboarding' ? renderOnboarding() : renderAuth()
-      ) : (
-        currentScreen === 'profile' ? renderProfile() : renderHome()
-      )}
+      {renderCurrentScreen()}
       
       {/* Bottom SOS Button - Only show on home screen when signed in */}
       {currentScreen === 'home' && isSignedIn && (
