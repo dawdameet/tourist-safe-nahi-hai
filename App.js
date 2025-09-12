@@ -9,6 +9,7 @@ import {
   Dimensions,
   Alert,
   Modal,
+  Animated,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,6 +45,46 @@ function MainApp() {
   const [locationError, setLocationError] = useState(null);
   const [locationSubscription, setLocationSubscription] = useState(null);
 
+  // Animated loader state
+  const [spinValue] = useState(new Animated.Value(0));
+  const [pulseValue] = useState(new Animated.Value(1));
+
+  // Animated loader effects
+  useEffect(() => {
+    // Spinning animation
+    const spinAnimation = Animated.loop(
+      Animated.timing(spinValue, {
+        toValue: 1,
+        duration: 2000,
+        useNativeDriver: true,
+      })
+    );
+
+    // Pulsing animation
+    const pulseAnimation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseValue, {
+          toValue: 1.2,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseValue, {
+          toValue: 1,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    spinAnimation.start();
+    pulseAnimation.start();
+
+    return () => {
+      spinAnimation.stop();
+      pulseAnimation.stop();
+    };
+  }, []);
+
   // Handle authentication state and persistent login
   useEffect(() => {
     if (isSignedIn) {
@@ -78,10 +119,49 @@ function MainApp() {
 
   // Show loading while Clerk is initializing - moved after all hooks
   if (!isLoaded) {
+    const spin = spinValue.interpolate({
+      inputRange: [0, 1],
+      outputRange: ['0deg', '360deg'],
+    });
+
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={{ color: '#ffffff', fontSize: 16 }}>Loading...</Text>
-      </View>
+      <LinearGradient
+        colors={['#000000', '#111111', '#000000']}
+        style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}
+      >
+        <GridBackground />
+        
+        {/* Animated Loader */}
+        <View style={styles.loaderContainer}>
+          {/* Spinning outer ring */}
+          <Animated.View
+            style={[
+              styles.spinnerOuter,
+              {
+                transform: [{ rotate: spin }],
+              },
+            ]}
+          >
+            <View style={styles.spinnerRing} />
+          </Animated.View>
+
+          {/* Pulsing center icon */}
+          <Animated.View
+            style={[
+              styles.loaderCenter,
+              {
+                transform: [{ scale: pulseValue }],
+              },
+            ]}
+          >
+            <Ionicons name="shield-checkmark" size={32} color="#22c55e" />
+          </Animated.View>
+        </View>
+
+        {/* Loading text */}
+        <Text style={styles.loadingText}>Initializing SafeGuard</Text>
+        <Text style={styles.loadingSubtext}>Setting up your safety network...</Text>
+      </LinearGradient>
     );
   }
 
@@ -1022,14 +1102,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#333333',
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
+    padding: 12,
+    marginBottom: 8,
   },
   threatsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   threatsTitle: {
     color: '#ffffff',
@@ -1100,9 +1180,58 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textAlign: 'center',
   },
+  loaderContainer: {
+    position: 'relative',
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  spinnerOuter: {
+    position: 'absolute',
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  spinnerRing: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    borderWidth: 3,
+    borderColor: 'transparent',
+    borderTopColor: '#22c55e',
+    borderRightColor: '#22c55e',
+  },
+  loaderCenter: {
+    position: 'absolute',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#111111',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 2,
+    borderColor: '#333333',
+  },
+  loadingText: {
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  loadingSubtext: {
+    color: '#888888',
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 4,
+  },
   threatsScrollContainer: {
-    maxHeight: 300,
-    paddingHorizontal: 4,
+    maxHeight: 290,
+    paddingHorizontal: 0,
+    paddingBottom: 4,
   },
   sosButton: {
     backgroundColor: '#ff4444',
