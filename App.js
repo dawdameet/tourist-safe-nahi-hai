@@ -18,6 +18,8 @@ import { ClerkProvider, useAuth, useUser } from '@clerk/clerk-expo';
 import { tokenCache } from '@clerk/clerk-expo/token-cache';
 import SignInScreen from './src/screens/SignInScreen';
 import SignUpScreen from './src/screens/SignUpScreen';
+import * as Location from 'expo-location';
+import { threatZones, getNearbyThreatZones } from './src/data/threat_zones';
 import 'react-native-url-polyfill/auto';
 
 const { width, height } = Dimensions.get('window');
@@ -35,8 +37,46 @@ function MainApp() {
     hasWallet: false,
   });
   const [showFullScreenMap, setShowFullScreenMap] = useState(false);
+  
+  // Location state
+  const [location, setLocation] = useState(null);
+  const [locationPermission, setLocationPermission] = useState(null);
+  const [locationError, setLocationError] = useState(null);
+  const [locationSubscription, setLocationSubscription] = useState(null);
 
-  // Show loading while Clerk is initializing
+  // Handle authentication state and persistent login
+  useEffect(() => {
+    if (isSignedIn) {
+      requestLocationPermission();
+      // Skip onboarding if user is already signed in
+      if (currentScreen === 'onboarding' || currentScreen === 'auth') {
+        setCurrentScreen('home');
+      }
+    } else {
+      // User is not signed in, stop location tracking
+      if (locationSubscription) {
+        locationSubscription.remove();
+        setLocationSubscription(null);
+      }
+      setLocation(null);
+      setLocationError(null);
+      // Reset to onboarding for signed out users
+      if (currentScreen === 'home' || currentScreen === 'profile') {
+        setCurrentScreen('onboarding');
+      }
+    }
+  }, [isSignedIn]);
+
+  // Cleanup location subscription on unmount
+  useEffect(() => {
+    return () => {
+      if (locationSubscription) {
+        locationSubscription.remove();
+      }
+    };
+  }, [locationSubscription]);
+
+  // Show loading while Clerk is initializing - moved after all hooks
   if (!isLoaded) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -45,47 +85,147 @@ function MainApp() {
     );
   }
 
-  // If user is signed in, show the main app
-  if (isSignedIn) {
-    // Skip onboarding if user is already signed in
-    if (currentScreen === 'onboarding' || currentScreen === 'auth') {
-      setCurrentScreen('home');
+  const requestLocationPermission = async () => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      setLocationPermission(status);
+      
+      if (status === 'granted') {
+        startLocationTracking();
+      } else {
+        setLocationError('Location permission denied');
+        Alert.alert(
+          'Location Permission Required',
+          'This app needs location access to show your position on the map and provide safety features.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Location.requestForegroundPermissionsAsync() }
+          ]
+        );
+      }
+    } catch (error) {
+      setLocationError('Failed to request location permission');
+      console.error('Location permission error:', error);
     }
-  }
+  };
 
-  // Mock threat data
-  const mockThreats = [
-    {
-      id: 1,
-      type: 'crime',
-      severity: 'medium',
-      title: 'Pickpocketing Reports',
-      location: '0.2 km away',
-      time: '2 hours ago',
-      icon: 'warning-outline',
-      color: '#FFA500'
-    },
-    {
-      id: 2,
-      type: 'traffic',
-      severity: 'low',
-      title: 'Heavy Traffic',
-      location: '0.5 km away',
-      time: '15 minutes ago',
-      icon: 'car-outline',
-      color: '#FFD700'
-    },
-    {
-      id: 3,
-      type: 'weather',
-      severity: 'high',
-      title: 'Storm Warning',
-      location: 'Your area',
-      time: 'Just now',
-      icon: 'thunderstorm-outline',
-      color: '#FF4444'
+  const startLocationTracking = async () => {
+    try {
+      // Get initial location
+      const initialLocation = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+      setLocation(initialLocation);
+
+      // Start watching location changes
+      const subscription = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.High,
+          timeInterval: 5000, // Update every 5 seconds
+          distanceInterval: 10, // Update when moved 10 meters
+        },
+        (newLocation) => {
+          setLocation(newLocation);
+        }
+      );
+      
+      setLocationSubscription(subscription);
+    } catch (error) {
+      setLocationError('Failed to get location');
+      console.error('Location tracking error:', error);
     }
-  ];
+  };
+
+  // Get nearby threats dynamically based on user location
+  const getNearbyThreats = () => {
+    if (!location) return [];
+    
+    const nearbyZones = getNearbyThreatZones(
+      location.coords.latitude,
+      location.coords.longitude,
+      5000 // 5km radius for active threats
+    );
+
+    return nearbyZones.map(zone => {
+      // Calculate distance from user
+      const distance = calculateDistance(
+        location.coords.latitude,
+        location.coords.longitude,
+        zone.coordinates.latitude,
+        zone.coordinates.longitude
+      );
+
+      return {
+        id: zone.id,
+        type: zone.type,
+        severity: zone.severity,
+        title: zone.name,
+        location: `${(distance / 1000).toFixed(1)} km away`,
+        time: getTimeAgo(zone.lastUpdated),
+        icon: getThreatIcon(zone.type),
+        color: zone.color,
+        reportCount: zone.reportCount
+      };
+    }).sort((a, b) => {
+      // Sort by severity (high first) then by distance
+      const severityOrder = { high: 3, medium: 2, low: 1 };
+      if (severityOrder[a.severity] !== severityOrder[b.severity]) {
+        return severityOrder[b.severity] - severityOrder[a.severity];
+      }
+      return parseFloat(a.location) - parseFloat(b.location);
+    });
+  };
+
+  // Helper function to calculate distance
+  const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371e3; // Earth's radius in meters
+    const φ1 = lat1 * Math.PI/180;
+    const φ2 = lat2 * Math.PI/180;
+    const Δφ = (lat2-lat1) * Math.PI/180;
+    const Δλ = (lon2-lon1) * Math.PI/180;
+
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c; // Distance in meters
+  };
+
+  // Helper function to get appropriate icon for threat type
+  const getThreatIcon = (type) => {
+    switch (type) {
+      case 'crime': return 'warning-outline';
+      case 'traffic': return 'car-outline';
+      case 'weather': return 'thunderstorm-outline';
+      case 'scam': return 'alert-circle-outline';
+      case 'construction': return 'construct-outline';
+      case 'crowd': return 'people-outline';
+      default: return 'alert-outline';
+    }
+  };
+
+  // Helper function to format time ago
+  const getTimeAgo = (timestamp) => {
+    const now = new Date();
+    const past = new Date(timestamp);
+    const diffMs = now - past;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+
+    if (diffHours > 24) {
+      const diffDays = Math.floor(diffHours / 24);
+      return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+    } else if (diffHours > 0) {
+      return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    } else if (diffMins > 0) {
+      return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    } else {
+      return 'Just now';
+    }
+  };
+
+  const activeThreats = getNearbyThreats();
 
   const slides = [
     {
@@ -125,7 +265,13 @@ function MainApp() {
     }
   };
 
-  const mapRegion = {
+  // Dynamic map region based on user location or default
+  const mapRegion = location ? {
+    latitude: location.coords.latitude,
+    longitude: location.coords.longitude,
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
+  } : {
     latitude: 37.78825,
     longitude: -122.4324,
     latitudeDelta: 0.0922,
@@ -135,10 +281,10 @@ function MainApp() {
   const renderMapView = (isFullScreen = false) => (
     <MapView
       style={isFullScreen ? styles.fullScreenMap : styles.map}
-      initialRegion={mapRegion}
+      region={mapRegion}
       mapType="standard"
-      showsUserLocation={false}
-      showsMyLocationButton={false}
+      showsUserLocation={true}
+      showsMyLocationButton={isFullScreen}
       showsCompass={isFullScreen}
       showsScale={isFullScreen}
       showsBuildings={true}
@@ -146,51 +292,99 @@ function MainApp() {
       showsIndoors={false}
       showsPointsOfInterest={true}
       toolbarEnabled={false}
+      followsUserLocation={true}
     >
-      {/* User location marker */}
-      <Marker
-        coordinate={{
-          latitude: 37.78825,
-          longitude: -122.4324,
-        }}
-        title="Your Location"
-        description="You are here"
-      >
-        <View style={styles.userMarker}>
-          <View style={styles.userMarkerInner} />
-        </View>
-      </Marker>
+      {/* User location marker with real GPS coordinates */}
+      {location && (
+        <Marker
+          coordinate={{
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          }}
+          title="Your Location"
+          description={`Accuracy: ${Math.round(location.coords.accuracy)}m`}
+        >
+          <View style={styles.userMarker}>
+            <View style={styles.userMarkerInner} />
+          </View>
+        </Marker>
+      )}
       
-      {/* Safety radius circle */}
-      <Circle
-        center={{
-          latitude: 37.78825,
-          longitude: -122.4324,
-        }}
-        radius={500}
-        strokeColor="rgba(255, 255, 255, 0.5)"
-        fillColor="rgba(255, 255, 255, 0.1)"
-        strokeWidth={2}
-      />
+      {/* Safety radius circle around user */}
+      {location && (
+        <Circle
+          center={{
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          }}
+          radius={500}
+          strokeColor="rgba(34, 197, 94, 0.5)"
+          fillColor="rgba(34, 197, 94, 0.1)"
+          strokeWidth={2}
+        />
+      )}
       
-      {/* Example danger zone */}
-      <Circle
-        center={{
-          latitude: 37.79025,
-          longitude: -122.4304,
-        }}
-        radius={200}
-        strokeColor="rgba(255, 68, 68, 0.8)"
-        fillColor="rgba(255, 68, 68, 0.2)"
-        strokeWidth={2}
-      />
+      {/* Render threat zones from threat_zones.js */}
+      {location && getNearbyThreatZones(
+        location.coords.latitude, 
+        location.coords.longitude, 
+        10000 // 10km radius
+      ).map((zone) => (
+        <Circle
+          key={zone.id}
+          center={{
+            latitude: zone.coordinates.latitude,
+            longitude: zone.coordinates.longitude,
+          }}
+          radius={zone.radius}
+          strokeColor={zone.strokeColor}
+          fillColor={zone.fillColor}
+          strokeWidth={2}
+        />
+      ))}
+      
+      {/* Render threat zone markers */}
+      {location && getNearbyThreatZones(
+        location.coords.latitude, 
+        location.coords.longitude, 
+        10000
+      ).map((zone) => (
+        <Marker
+          key={`marker-${zone.id}`}
+          coordinate={{
+            latitude: zone.coordinates.latitude,
+            longitude: zone.coordinates.longitude,
+          }}
+          title={zone.name}
+          description={`${zone.description} | Reports: ${zone.reportCount}`}
+        >
+          <View style={[styles.threatMarker, { backgroundColor: zone.color }]}>
+            <Ionicons 
+              name={
+                zone.type === 'crime' ? 'warning' :
+                zone.type === 'traffic' ? 'car' :
+                zone.type === 'weather' ? 'rainy' :
+                zone.type === 'scam' ? 'alert-circle' :
+                zone.type === 'construction' ? 'construct' :
+                zone.type === 'crowd' ? 'people' : 'alert'
+              } 
+              size={16} 
+              color="#ffffff" 
+            />
+          </View>
+        </Marker>
+      ))}
     </MapView>
   );
 
   const activateSOS = () => {
+    const locationText = location 
+      ? `Location: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}`
+      : 'Location: Unable to determine';
+    
     Alert.alert(
       'SOS ACTIVATED',
-      'Emergency services have been notified. Your emergency contacts have been alerted with your location.',
+      `Emergency services have been notified. Your emergency contacts have been alerted with your location.\n\n${locationText}`,
       [
         {
           text: 'OK',
@@ -281,8 +475,12 @@ function MainApp() {
         <View style={styles.mapHeader}>
           <Text style={styles.mapTitle}>Safety Monitor</Text>
           <View style={styles.statusIndicator}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusLabel}>Active</Text>
+            <View style={[styles.statusDot, { 
+              backgroundColor: location ? '#22c55e' : locationError ? '#ef4444' : '#fbbf24' 
+            }]} />
+            <Text style={styles.statusLabel}>
+              {location ? 'GPS Active' : locationError ? 'GPS Error' : 'Locating...'}
+            </Text>
           </View>
         </View>
         <View style={styles.mapContainer}>
@@ -301,21 +499,29 @@ function MainApp() {
         <View style={styles.threatsHeader}>
           <Text style={styles.threatsTitle}>Active Threats</Text>
           <View style={styles.threatCount}>
-            <Text style={styles.threatCountText}>{mockThreats.length}</Text>
+            <Text style={styles.threatCountText}>{activeThreats.length}</Text>
           </View>
         </View>
-        {mockThreats.map((threat) => (
-          <View key={threat.id} style={styles.threatItem}>
-            <View style={[styles.threatIcon, { backgroundColor: threat.color + '20' }]}>
-              <Ionicons name={threat.icon} size={16} color={threat.color} />
-            </View>
-            <View style={styles.threatContent}>
-              <Text style={styles.threatTitle}>{threat.title}</Text>
-              <Text style={styles.threatLocation}>{threat.location} • {threat.time}</Text>
-            </View>
-            <View style={[styles.severityDot, { backgroundColor: threat.color }]} />
+        {activeThreats.length === 0 ? (
+          <View style={styles.noThreatsContainer}>
+            <Ionicons name="shield-checkmark" size={32} color="#22c55e" />
+            <Text style={styles.noThreatsText}>No active threats in your area</Text>
+            <Text style={styles.noThreatsSubtext}>You're in a safe zone</Text>
           </View>
-        ))}
+        ) : (
+          activeThreats.map((threat) => (
+            <View key={threat.id} style={styles.threatItem}>
+              <View style={[styles.threatIcon, { backgroundColor: threat.color + '20' }]}>
+                <Ionicons name={threat.icon} size={16} color={threat.color} />
+              </View>
+              <View style={styles.threatContent}>
+                <Text style={styles.threatTitle}>{threat.title}</Text>
+                <Text style={styles.threatLocation}>{threat.location} • {threat.time}</Text>
+              </View>
+              <View style={[styles.severityDot, { backgroundColor: threat.color }]} />
+            </View>
+          ))
+        )}
       </View>
 
 
@@ -771,6 +977,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#ffffff',
   },
+  threatMarker: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+  },
   fullScreenButton: {
     position: 'absolute',
     top: 8,
@@ -860,6 +1075,24 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
+  },
+  noThreatsContainer: {
+    alignItems: 'center',
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+  },
+  noThreatsText: {
+    color: '#22c55e',
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 12,
+    textAlign: 'center',
+  },
+  noThreatsSubtext: {
+    color: '#666666',
+    fontSize: 14,
+    marginTop: 4,
+    textAlign: 'center',
   },
   sosButton: {
     backgroundColor: '#ff4444',
