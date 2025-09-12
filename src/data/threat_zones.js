@@ -2,107 +2,173 @@
 // Each zone represents a dangerous area with coordinates, severity, and description
 
 export const threatZones = [
+  // Original threats
   {
     id: 1,
-    name: "High Crime Area - Downtown",
-    type: "crime",
-    severity: "high",
+    name: 'High Crime Area - Central Market',
+    type: 'crime',
+    severity: 'high',
     coordinates: {
-      latitude: 28.6139, // Delhi coordinates as example
-      longitude: 77.2090,
+      latitude: 19.0760,
+      longitude: 72.8777
     },
-    radius: 300,
-    description: "Frequent pickpocketing and theft reports",
-    color: "#ef4444", // Red for high severity
-    strokeColor: "rgba(239, 68, 68, 0.8)",
-    fillColor: "rgba(239, 68, 68, 0.2)",
-    lastUpdated: "2025-01-12T10:30:00Z",
-    reportCount: 15
+    radius: 500,
+    description: 'Frequent pickpocketing and theft reports',
+    color: '#FF4444',
+    reportCount: 23,
+    lastUpdated: new Date('2024-01-15T10:30:00Z')
   },
   {
     id: 2,
-    name: "Traffic Accident Zone",
-    type: "traffic",
-    severity: "medium",
+    name: 'Traffic Congestion Zone',
+    type: 'traffic',
+    severity: 'medium',
     coordinates: {
-      latitude: 28.6129,
-      longitude: 77.2295,
+      latitude: 19.0896,
+      longitude: 72.8656
     },
-    radius: 200,
-    description: "Heavy traffic and accident-prone intersection",
-    color: "#f59e0b", // Orange for medium severity
-    strokeColor: "rgba(245, 158, 11, 0.8)",
-    fillColor: "rgba(245, 158, 11, 0.2)",
-    lastUpdated: "2025-01-12T09:15:00Z",
-    reportCount: 8
+    radius: 800,
+    description: 'Heavy traffic during peak hours',
+    color: '#FFA500',
+    reportCount: 15,
+    lastUpdated: new Date('2024-01-15T08:45:00Z')
   },
   {
     id: 3,
-    name: "Flood Risk Area",
-    type: "weather",
-    severity: "high",
+    name: 'Weather Alert Zone',
+    type: 'weather',
+    severity: 'high',
     coordinates: {
-      latitude: 28.6169,
-      longitude: 77.2025,
+      latitude: 19.0825,
+      longitude: 72.8811
     },
-    radius: 500,
-    description: "Prone to flooding during monsoon season",
-    color: "#3b82f6", // Blue for weather-related
-    strokeColor: "rgba(59, 130, 246, 0.8)",
-    fillColor: "rgba(59, 130, 246, 0.2)",
-    lastUpdated: "2025-01-12T08:00:00Z",
-    reportCount: 12
+    radius: 1200,
+    description: 'Storm warning in effect',
+    color: '#FF4444',
+    reportCount: 8,
+    lastUpdated: new Date('2024-01-15T12:00:00Z')
   },
   {
     id: 4,
-    name: "Tourist Scam Hotspot",
-    type: "scam",
-    severity: "medium",
+    name: 'Tourist Scam Hotspot',
+    type: 'scam',
+    severity: 'medium',
     coordinates: {
-      latitude: 28.6289,
-      longitude: 77.2065,
+      latitude: 19.0728,
+      longitude: 72.8826
     },
-    radius: 250,
-    description: "Common area for tourist-targeted scams",
-    color: "#f59e0b",
-    strokeColor: "rgba(245, 158, 11, 0.8)",
-    fillColor: "rgba(245, 158, 11, 0.2)",
-    lastUpdated: "2025-01-12T11:45:00Z",
-    reportCount: 6
+    radius: 300,
+    description: 'Fake tour guides and overcharging reported',
+    color: '#FFA500',
+    reportCount: 12,
+    lastUpdated: new Date('2024-01-15T09:15:00Z')
   },
   {
     id: 5,
-    name: "Construction Hazard",
-    type: "construction",
-    severity: "low",
+    name: 'Construction Zone',
+    type: 'construction',
+    severity: 'low',
     coordinates: {
-      latitude: 28.6049,
-      longitude: 77.2195,
+      latitude: 19.0856,
+      longitude: 72.8742
     },
-    radius: 150,
-    description: "Active construction site with safety concerns",
-    color: "#eab308", // Yellow for low severity
-    strokeColor: "rgba(234, 179, 8, 0.8)",
-    fillColor: "rgba(234, 179, 8, 0.2)",
-    lastUpdated: "2025-01-12T07:30:00Z",
-    reportCount: 3
+    radius: 200,
+    description: 'Road construction causing delays',
+    color: '#FFD700',
+    reportCount: 5,
+    lastUpdated: new Date('2024-01-15T07:30:00Z')
   },
   {
     id: 6,
-    name: "Political Rally Zone",
-    type: "crowd",
-    severity: "high",
+    name: 'Crowded Festival Area',
+    type: 'crowd',
+    severity: 'low',
     coordinates: {
-      latitude: 28.6219,
-      longitude: 77.2155,
+      latitude: 19.0795,
+      longitude: 72.8785
     },
-    radius: 400,
-    description: "Large crowd gatherings and potential unrest",
-    color: "#ef4444",
-    strokeColor: "rgba(239, 68, 68, 0.8)",
-    fillColor: "rgba(239, 68, 68, 0.2)",
-    lastUpdated: "2025-01-12T12:00:00Z",
-    reportCount: 20
+    radius: 600,
+    description: 'Large crowds due to local festival',
+    color: '#87CEEB',
+    reportCount: 18,
+    lastUpdated: new Date('2024-01-15T11:20:00Z')
+  },
+  
+  // 5 new threats at exact location: 19°06'49.8"N 72°50'31.1"E (19.113833, 72.841972)
+  {
+    id: 7,
+    name: 'Armed Robbery Alert',
+    type: 'crime',
+    severity: 'high',
+    coordinates: {
+      latitude: 19.113833,
+      longitude: 72.841972
+    },
+    radius: 150,
+    description: 'Multiple armed robbery incidents reported',
+    color: '#FF4444',
+    reportCount: 7,
+    lastUpdated: new Date('2024-01-15T13:15:00Z')
+  },
+  {
+    id: 8,
+    name: 'Vehicle Breakdown Zone',
+    type: 'traffic',
+    severity: 'medium',
+    coordinates: {
+      latitude: 19.113850,
+      longitude: 72.841980
+    },
+    radius: 100,
+    description: 'Frequent vehicle breakdowns blocking traffic',
+    color: '#FFA500',
+    reportCount: 11,
+    lastUpdated: new Date('2024-01-15T12:45:00Z')
+  },
+  {
+    id: 9,
+    name: 'Flash Flood Risk',
+    type: 'weather',
+    severity: 'high',
+    coordinates: {
+      latitude: 19.113820,
+      longitude: 72.841965
+    },
+    radius: 300,
+    description: 'Area prone to sudden flooding during monsoon',
+    color: '#FF4444',
+    reportCount: 14,
+    lastUpdated: new Date('2024-01-15T11:30:00Z')
+  },
+  {
+    id: 10,
+    name: 'ATM Skimming Alert',
+    type: 'scam',
+    severity: 'high',
+    coordinates: {
+      latitude: 19.113840,
+      longitude: 72.841955
+    },
+    radius: 50,
+    description: 'ATM card skimming devices detected',
+    color: '#FF4444',
+    reportCount: 9,
+    lastUpdated: new Date('2024-01-15T14:00:00Z')
+  },
+  {
+    id: 11,
+    name: 'Unsafe Building Zone',
+    type: 'construction',
+    severity: 'high',
+    coordinates: {
+      latitude: 19.113825,
+      longitude: 72.841985
+    },
+    radius: 80,
+    description: 'Unstable building structure - falling debris risk',
+    color: '#FF4444',
+    reportCount: 6,
+    lastUpdated: new Date('2024-01-15T10:00:00Z')
   }
 ];
 

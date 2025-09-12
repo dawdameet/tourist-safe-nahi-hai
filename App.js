@@ -502,26 +502,32 @@ function MainApp() {
             <Text style={styles.threatCountText}>{activeThreats.length}</Text>
           </View>
         </View>
-        {activeThreats.length === 0 ? (
-          <View style={styles.noThreatsContainer}>
-            <Ionicons name="shield-checkmark" size={32} color="#22c55e" />
-            <Text style={styles.noThreatsText}>No active threats in your area</Text>
-            <Text style={styles.noThreatsSubtext}>You're in a safe zone</Text>
-          </View>
-        ) : (
-          activeThreats.map((threat) => (
-            <View key={threat.id} style={styles.threatItem}>
-              <View style={[styles.threatIcon, { backgroundColor: threat.color + '20' }]}>
-                <Ionicons name={threat.icon} size={16} color={threat.color} />
-              </View>
-              <View style={styles.threatContent}>
-                <Text style={styles.threatTitle}>{threat.title}</Text>
-                <Text style={styles.threatLocation}>{threat.location} • {threat.time}</Text>
-              </View>
-              <View style={[styles.severityDot, { backgroundColor: threat.color }]} />
+        <ScrollView 
+          style={styles.threatsScrollContainer}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled={true}
+        >
+          {activeThreats.length === 0 ? (
+            <View style={styles.noThreatsContainer}>
+              <Ionicons name="shield-checkmark" size={32} color="#22c55e" />
+              <Text style={styles.noThreatsText}>No active threats in your area</Text>
+              <Text style={styles.noThreatsSubtext}>You're in a safe zone</Text>
             </View>
-          ))
-        )}
+          ) : (
+            activeThreats.map((threat) => (
+              <View key={threat.id} style={styles.threatItem}>
+                <View style={[styles.threatIcon, { backgroundColor: threat.color + '20' }]}>
+                  <Ionicons name={threat.icon} size={16} color={threat.color} />
+                </View>
+                <View style={styles.threatContent}>
+                  <Text style={styles.threatTitle}>{threat.title}</Text>
+                  <Text style={styles.threatLocation}>{threat.location} • {threat.time}</Text>
+                </View>
+                <View style={[styles.severityDot, { backgroundColor: threat.color }]} />
+              </View>
+            ))
+          )}
+        </ScrollView>
       </View>
 
 
@@ -1093,6 +1099,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 4,
     textAlign: 'center',
+  },
+  threatsScrollContainer: {
+    maxHeight: 300,
+    paddingHorizontal: 4,
   },
   sosButton: {
     backgroundColor: '#ff4444',
