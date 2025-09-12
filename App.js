@@ -14,18 +14,44 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, Circle } from 'react-native-maps';
 import { GridBackground } from './src/components/UIComponents';
+import { ClerkProvider, useAuth, useUser } from '@clerk/clerk-expo';
+import { tokenCache } from '@clerk/clerk-expo/token-cache';
+import SignInScreen from './src/screens/SignInScreen';
+import SignUpScreen from './src/screens/SignUpScreen';
+import 'react-native-url-polyfill/auto';
 
 const { width, height } = Dimensions.get('window');
 
-export default function App() {
+// Main App Component with Authentication
+function MainApp() {
+  const { isSignedIn, isLoaded, signOut } = useAuth();
+  const { user } = useUser();
   const [currentScreen, setCurrentScreen] = useState('onboarding');
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [authScreen, setAuthScreen] = useState('signin'); // 'signin' or 'signup'
   const [userProfile, setUserProfile] = useState({
     name: '',
     emergencyContact: '',
     hasWallet: false,
   });
   const [showFullScreenMap, setShowFullScreenMap] = useState(false);
+
+  // Show loading while Clerk is initializing
+  if (!isLoaded) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={{ color: '#ffffff', fontSize: 16 }}>Loading...</Text>
+      </View>
+    );
+  }
+
+  // If user is signed in, show the main app
+  if (isSignedIn) {
+    // Skip onboarding if user is already signed in
+    if (currentScreen === 'onboarding' || currentScreen === 'auth') {
+      setCurrentScreen('home');
+    }
+  }
 
   // Mock threat data
   const mockThreats = [
@@ -296,96 +322,23 @@ export default function App() {
     </ScrollView>
   );
 
-  const renderAuth = () => (
-    <GridBackground style={styles.container}>
-      {/* Header */}
-      <View style={styles.authHeader}>
-        <TouchableOpacity 
-          style={styles.authBackButton}
-          onPress={() => setCurrentScreen('onboarding')}
-        >
-          <Ionicons name="chevron-back" size={20} color="#a1a1aa" />
-        </TouchableOpacity>
-        <View style={styles.authHeaderContent}>
-          <Text style={styles.authHeaderTitle}>Welcome back</Text>
-          <Text style={styles.authHeaderSubtitle}>Sign in to your account</Text>
-        </View>
-      </View>
-
-      {/* Auth Content */}
-      <ScrollView contentContainerStyle={styles.authScrollContent}>
-        <View style={styles.authContainer}>
-          {/* Logo/Icon */}
-          <View style={styles.authLogoContainer}>
-            <View style={styles.authLogo}>
-              <Ionicons name="shield-checkmark-outline" size={32} color="#ffffff" />
-            </View>
-            <Text style={styles.authBrandText}>Tourist Safety</Text>
-          </View>
-
-          {/* Auth Card */}
-          <View style={styles.authCard}>
-            {/* Login Button */}
-            <TouchableOpacity 
-              style={styles.authPrimaryButton}
-              onPress={() => setCurrentScreen('home')}
-            >
-              <Ionicons name="log-in-outline" size={18} color="#000000" />
-              <Text style={styles.authPrimaryButtonText}>Sign in</Text>
-            </TouchableOpacity>
-            
-            {/* Register Button */}
-            <TouchableOpacity 
-              style={styles.authSecondaryButton}
-              onPress={() => setCurrentScreen('home')}
-            >
-              <Ionicons name="person-add-outline" size={18} color="#ffffff" />
-              <Text style={styles.authSecondaryButtonText}>Create account</Text>
-            </TouchableOpacity>
-            
-            {/* Divider */}
-            <View style={styles.authDivider}>
-              <View style={styles.authDividerLine} />
-              <Text style={styles.authDividerText}>or</Text>
-              <View style={styles.authDividerLine} />
-            </View>
-            
-            {/* Guest Access */}
-            <TouchableOpacity 
-              style={styles.authGuestButton}
-              onPress={() => setCurrentScreen('home')}
-            >
-              <Ionicons name="eye-outline" size={18} color="#a1a1aa" />
-              <Text style={styles.authGuestButtonText}>Continue as guest</Text>
-            </TouchableOpacity>
-          </View>
-          
-          {/* Features */}
-          <View style={styles.authFeaturesList}>
-            <Text style={styles.authFeaturesTitle}>What you get</Text>
-            <View style={styles.authFeature}>
-              <View style={styles.authFeatureIcon}>
-                <Ionicons name="location-outline" size={16} color="#a1a1aa" />
-              </View>
-              <Text style={styles.authFeatureText}>Real-time location tracking</Text>
-            </View>
-            <View style={styles.authFeature}>
-              <View style={styles.authFeatureIcon}>
-                <Ionicons name="flash-outline" size={16} color="#a1a1aa" />
-              </View>
-              <Text style={styles.authFeatureText}>Instant emergency alerts</Text>
-            </View>
-            <View style={styles.authFeature}>
-              <View style={styles.authFeatureIcon}>
-                <Ionicons name="shield-outline" size={16} color="#a1a1aa" />
-              </View>
-              <Text style={styles.authFeatureText}>Blockchain-secured identity</Text>
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-    </GridBackground>
-  );
+  const renderAuth = () => {
+    if (authScreen === 'signin') {
+      return (
+        <SignInScreen
+          onNavigateToSignUp={() => setAuthScreen('signup')}
+          onSignInSuccess={() => setCurrentScreen('home')}
+        />
+      );
+    } else {
+      return (
+        <SignUpScreen
+          onNavigateToSignIn={() => setAuthScreen('signin')}
+          onSignUpSuccess={() => setCurrentScreen('home')}
+        />
+      );
+    }
+  };
 
   const renderProfile = () => (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -409,8 +362,14 @@ export default function App() {
         <View style={styles.profileAvatar}>
           <Ionicons name="person" size={32} color="#ffffff" />
         </View>
-        <Text style={styles.profileName}>Tourist User</Text>
-        <Text style={styles.profileEmail}>tourist@example.com</Text>
+        <Text style={styles.profileName}>
+          {user?.firstName && user?.lastName 
+            ? `${user.firstName} ${user.lastName}` 
+            : user?.emailAddresses?.[0]?.emailAddress || 'Tourist User'}
+        </Text>
+        <Text style={styles.profileEmail}>
+          {user?.emailAddresses?.[0]?.emailAddress || 'tourist@example.com'}
+        </Text>
         <View style={styles.profileBadge}>
           <Ionicons name="shield-checkmark" size={12} color="#ffffff" />
           <Text style={styles.profileBadgeText}>Verified Tourist</Text>
@@ -466,6 +425,34 @@ export default function App() {
           <Text style={styles.profileOptionText}>Help & Support</Text>
           <Ionicons name="chevron-forward" size={16} color="#666666" />
         </TouchableOpacity>
+        
+        {/* Sign Out Option */}
+        <TouchableOpacity 
+          style={styles.profileOption}
+          onPress={() => {
+            Alert.alert(
+              'Sign Out',
+              'Are you sure you want to sign out?',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { 
+                  text: 'Sign Out', 
+                  style: 'destructive',
+                  onPress: async () => {
+                    await signOut();
+                    setCurrentScreen('onboarding');
+                  }
+                }
+              ]
+            );
+          }}
+        >
+          <View style={styles.profileOptionIcon}>
+            <Ionicons name="log-out-outline" size={16} color="#ff4444" />
+          </View>
+          <Text style={[styles.profileOptionText, { color: '#ff4444' }]}>Sign Out</Text>
+          <Ionicons name="chevron-forward" size={16} color="#666666" />
+        </TouchableOpacity>
       </View>
 
       {/* Test SOS */}
@@ -482,12 +469,14 @@ export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      {currentScreen === 'onboarding' ? renderOnboarding() : 
-       currentScreen === 'auth' ? renderAuth() :
-       currentScreen === 'profile' ? renderProfile() : renderHome()}
+      {!isSignedIn ? (
+        currentScreen === 'onboarding' ? renderOnboarding() : renderAuth()
+      ) : (
+        currentScreen === 'profile' ? renderProfile() : renderHome()
+      )}
       
-      {/* Bottom SOS Button - Only show on home screen */}
-      {currentScreen === 'home' && (
+      {/* Bottom SOS Button - Only show on home screen when signed in */}
+      {currentScreen === 'home' && isSignedIn && (
         <View style={styles.bottomSosContainer}>
           <TouchableOpacity style={styles.bottomSosButton} onPress={activateSOS}>
             <Ionicons name="warning" size={24} color="#ffffff" />
@@ -514,6 +503,23 @@ export default function App() {
         </View>
       </Modal>
     </View>
+  );
+}
+
+// Root App Component with ClerkProvider
+export default function App() {
+  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
+  if (!publishableKey) {
+    throw new Error(
+      'Missing Publishable Key. Please set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in your .env'
+    );
+  }
+
+  return (
+    <ClerkProvider tokenCache={tokenCache} publishableKey={publishableKey}>
+      <MainApp />
+    </ClerkProvider>
   );
 }
 
